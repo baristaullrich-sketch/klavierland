@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klavierland</title>
 <meta name="claude:search" content="Eine kindgerechte Lern-App fürs Klavierspielen, die als Tablet am Notenpult steht. Das Kind wandert über einen Pfad mit Welten und Stationen, hört Töne, spielt am echten Klavier mit und löst kleine Hör- und Tippspiele zu hoch und tief, laut und leise, schwarzen Tastengruppen und Fingernummern. Bunte, große Knöpfe, gesprochene Anweisungen und Sammelaufkleber; eine Art selbstgebaute Klavierschule für Erstklässler.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffd84d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -549,5 +553,6 @@ $('go').onclick=next;
 DB.profiles.length>1?who():home();
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
