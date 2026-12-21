@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klavierland</title>
+<meta name="claude:search" content="Eine kindgerechte Lern-App fürs Klavierspielen, die als Tablet am Notenpult steht. Das Kind wandert über einen Pfad mit Welten und Stationen, hört Töne, spielt am echten Klavier mit und löst kleine Hör- und Tippspiele zu hoch und tief, laut und leise, schwarzen Tastengruppen und Fingernummern. Bunte, große Knöpfe, gesprochene Anweisungen und Sammelaufkleber; eine Art selbstgebaute Klavierschule für Erstklässler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#1d2350);--card:light-dark(#fffdf5,#2a3170);--ink:light-dark(#1d2350,#fff8dc);--soft:light-dark(#5a5f86,#c9cbe8);--acc:#ff6b4a;--r:#e5484d;--l:#3e63dd;--ok:#2fa36b;--line:light-dark(#1d2350,#fff8dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:14px;padding:14px clamp(14px,3vw,32px)}
+header h1{font-size:clamp(30px,4.5vw,48px);flex:1}
+.pill{background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600;min-height:52px;display:flex;align-items:center;gap:8px}
+.gear{width:52px;height:52px;border-radius:50%;background:transparent;opacity:.55;font-size:26px}
+main{padding:0 clamp(14px,3vw,32px) 32px;max-width:1240px;margin:0 auto}
+</style>
+<header>
+  <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="30" cy="40" rx="22" ry="17" fill="#1d2350" transform="rotate(-18 30 40)"/><rect x="47" y="4" width="6" height="36" rx="3" fill="#1d2350"/><path d="M53 6c8 4 10 10 6 16" stroke="#1d2350" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="23" cy="37" r="5" fill="#fff"/><circle cx="35" cy="33" r="5" fill="#fff"/><circle cx="24" cy="38" r="2.4" fill="#1d2350"/><circle cx="36" cy="34" r="2.4" fill="#1d2350"/><path d="M24 47q7 5 14-2" stroke="#ff6b4a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <h1>Klavierland</h1>
+  <button class="pill" id="whoBtn" aria-label="Profil wechseln"></button>
+  <button class="pill" id="stickBtn" aria-label="Stickerheft"><span id="stickCount">0</span>&nbsp;Sticker</button>
+  <button class="gear" id="gear" aria-label="Elternbereich">⚙︎</button>
+</header>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.world{background:var(--card);border-radius:28px;padding:22px;box-shadow:0 6px 0 rgba(29,35,80,.18)}
+.world.locked{opacity:.5}
+.world h2{font-size:28px;margin-bottom:4px}
+.world p{margin:0 0 14px;color:var(--soft)}
+.stations{display:grid;gap:10px}
+.st{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:20px;padding:12px 16px;min-height:72px;text-align:left;font-size:21px;font-weight:500}
+.st .dot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--card)}
+.st.done .dot{background:var(--ok);color:#fff}
+.st.next{outline:4px solid var(--acc)}
+.st:disabled{opacity:.45}
+.soon{font-size:16px;color:var(--soft)}
+.hello{display:flex;gap:18px;align-items:center;background:var(--card);border-radius:28px;padding:18px 22px;margin-bottom:18px;font-size:22px}
+.hello b{color:var(--acc)}
+</style>
+<section id="home"></section>
+
+<style>
+#play{display:none}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.bar h2{flex:1;font-size:clamp(24px,3.4vw,34px)}
+.round{width:60px;height:60px;border-radius:50%;background:var(--card);font-size:26px;flex:none;display:grid;place-items:center}
+.dots{display:flex;gap:8px}.dots i{width:14px;height:14px;border-radius:50%;background:var(--card)}.dots i.on{background:var(--acc)}
+.card{background:var(--card);border-radius:32px;padding:clamp(18px,3vw,34px);min-height:60vh;display:flex;flex-direction:column;gap:18px;box-shadow:0 6px 0 rgba(29,35,80,.18)}
+.say{font-size:clamp(24px,3.2vw,34px);font-weight:500;line-height:1.3;margin:0}
+#act{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.btns{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.big{background:var(--bg);border-radius:28px;padding:16px 26px;min-width:170px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:24px;font-weight:600;transition:transform .12s}
+.big .e{font-size:56px;line-height:1}
+.big:active{transform:scale(.95)}
+.big.right{background:var(--ok);color:#fff}.big.wrong{animation:wig .4s}
+@keyframes wig{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hear{background:var(--acc);color:#fff;border-radius:999px;padding:14px 30px;font-size:24px;font-weight:600;min-height:64px;align-self:center}
+.fb{text-align:center;font-size:24px;font-weight:600;min-height:34px;color:var(--ok)}
+.go{align-self:flex-end;background:var(--ok);color:#fff;border-radius:999px;padding:16px 40px;font-size:28px;font-weight:600;min-height:76px}
+.go[hidden]{display:none}
+.tipp{background:var(--bg);border-radius:18px;padding:12px 16px;font-size:16px;color:var(--ink)}
+.tipp b{color:var(--acc)}
+svg.kb{width:100%;height:auto;max-height:240px;touch-action:manipulation}
+svg.kb rect{stroke:#1d2350;stroke-width:2}
+svg.kb .kl{font:600 26px Fredoka,sans-serif;fill:#1d2350;pointer-events:none}
+.klav{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--acc);color:#fff;border-radius:24px;padding:16px 24px;font-size:clamp(26px,4vw,40px);font-weight:700;animation:pop .5s}
+.lyr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:22px}
+.lyr span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:14px}
+.lyr span.on{background:var(--acc);color:#fff}
+.lyr b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--r)}
+.lyr b.l{background:var(--l)}
+.hear.slow{background:var(--l)}.hear.done2{background:var(--ok)}
+.staffw{overflow-x:auto;background:var(--card);border-radius:18px;scroll-behavior:smooth}
+.staffw.one{display:flex;justify-content:center}
+.staffw+.kbw svg.kb{max-height:150px}
+.big.let{font-size:52px;min-width:120px}
+.kids{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}.kid{background:var(--card);border-radius:32px;padding:24px 34px;min-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:30px;font-weight:600;box-shadow:0 6px 0 rgba(29,35,80,.18)}.kid span{font-size:100px;line-height:1.1}.kid small{font-size:16px;color:var(--soft);font-weight:400}
+.profs{display:grid;gap:10px;margin-top:10px}.prof{display:flex;gap:10px;align-items:center}.prof input{flex:1;width:auto!important;font-size:20px!important;text-align:left!important}.sm.av{font-size:28px;padding:6px 14px}
+.rh{display:flex;gap:10px}.rh div{background:var(--bg);border-radius:18px;min-height:100px;display:grid;place-items:center;font-size:26px;font-weight:600}.rh div.on{background:var(--acc);color:#fff}
+.hands{display:flex;justify-content:center;gap:clamp(10px,4vw,50px);flex-wrap:wrap}
+.hands svg{width:min(42vw,260px);height:auto;touch-action:manipulation}
+.hands text{font:600 30px Fredoka,sans-serif;fill:#fff;pointer-events:none}
+.hands .lab{fill:var(--ink);font-size:24px}
+</style>
+<section id="play">
+  <div class="bar">
+    <button class="round" id="back" aria-label="Zurück zur Karte">←</button>
+    <h2 id="stTitle"></h2>
+    <div class="dots" id="dots"></div>
+    <button class="round" id="again" aria-label="Nochmal vorlesen">🔊</button>
+  </div>
+  <div class="card">
+    <p class="say" id="sayTxt"></p>
+    <div id="act"></div>
+    <div class="tipp" id="tipp" hidden></div>
+    <button class="go" id="go">Geschafft ✓</button>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:32px;padding:30px;max-width:min(92vw,640px);background:var(--card);color:var(--ink);text-align:center}
+dialog::backdrop{background:rgba(29,35,80,.55)}
+.sticker{font-size:120px;line-height:1.1;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:56px}
+dialog input{font:inherit;font-size:28px;width:140px;text-align:center;padding:8px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+.plist{text-align:left;font-size:17px;margin:14px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.sm{background:var(--bg);border-radius:999px;padding:12px 22px;min-height:52px;font-weight:600}
+</style>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const W1=[
+ {id:'hochtief',t:'Hoch und tief',ic:'🐻',cards:[
+  {k:'listen',say:'Das Klavier hat tiefe und hohe Töne. Links wohnt der Bär, er brummt ganz tief. Rechts wohnt der Vogel, er piept ganz hoch. Tipp die beiden an und hör zu!',
+   opts:[{l:'Bär',e:'🐻',p:()=>melody([36,40,43],.7)},{l:'Vogel',e:'🐦',p:()=>melody([84,88,91],.5)}]},
+  {k:'say',p:1,say:'Jetzt du! Spiel ganz links auf deinem Klavier ein paar tiefe Bärentöne.'},
+  {k:'say',p:1,say:'Und jetzt ganz rechts ein paar hohe Vogeltöne. Piep piep!'},
+  {k:'quiz',say:'Hör gut zu. War das der Bär oder der Vogel?',
+   opts:[{l:'Bär',e:'🐻',p:()=>tone(rnd(33,45),.7),ok:'Richtig, das war tief. Der Bär!'},{l:'Vogel',e:'🐦',p:()=>tone(rnd(79,91),.5),ok:'Richtig, das war hoch. Der Vogel!'}]}],
+  tipp:'Wenn sie mag: Augen zu, Papa spielt hoch oder tief, sie zeigt nach oben oder unten.'},
+ {id:'lautleise',t:'Laut und leise',ic:'🐭',cards:[
+  {k:'listen',say:'Man kann leise spielen wie eine Maus. Oder laut wie ein Elefant. Hör mal!',
+   opts:[{l:'Maus',e:'🐭',p:()=>melody([67,64,60],.08)},{l:'Elefant',e:'🐘',p:()=>melody([55,52,48],1)}]},
+  {k:'say',p:1,say:'Drück eine Taste ganz sanft, wie eine kleine Maus.'},
+  {k:'say',p:1,say:'Und jetzt kräftig, wie ein Elefant. Aber nicht hauen, die Hand bleibt locker!'},
+  {k:'quiz',say:'War das die Maus oder der Elefant?',
+   opts:[{l:'Maus',e:'🐭',p:()=>tone(60,.06),ok:'Genau, das war ganz leise. Die Maus!'},{l:'Elefant',e:'🐘',p:()=>tone(60,1),ok:'Genau, das war laut. Der Elefant!'}]}],
+  tipp:'Laut und leise geht nur, wenn das E-Piano anschlagdynamisch eingestellt ist (Touch nicht auf "fest").'},
+ {id:'zweier',t:'Die Zweierhäuschen',ic:'🏠',cards:[
+  {k:'show',say:'Schau dir die schwarzen Tasten an. Manche wohnen zu zweit zusammen. Das sind die Zweierhäuschen.',pcs:[1,3]},
+  {k:'keys',say:'Tipp alle Zweierhäuschen auf dem Bildschirm an!',pcs:[1,3]},
+  {k:'say',p:1,say:'Jetzt am Klavier: Spiel alle Zweierhäuschen, von ganz unten bis ganz oben. Nimm Finger 2 und 3.'}],
+  tipp:'Mitzählen lassen: Wie viele Zweierhäuschen hat unser Klavier? Bei 88 Tasten sind es 7.'},
+ {id:'dreier',t:'Die Dreierhäuschen',ic:'🏡',cards:[
+  {k:'show',say:'Andere schwarze Tasten wohnen zu dritt. Das sind die Dreierhäuschen.',pcs:[6,8,10]},
+  {k:'keys',say:'Tipp alle Dreierhäuschen an!',pcs:[6,8,10]},
+  {k:'say',p:1,say:'Jetzt am Klavier: Spiel alle Dreierhäuschen mit Finger 2, 3 und 4. Erst unten, dann immer höher.'}],
+  tipp:'Spiel: Papa ruft "Zwei!" oder "Drei!", sie sucht schnell ein passendes Häuschen.'},
+ {id:'finger',t:'Meine Finger',ic:'✋',cards:[
+  {k:'hands',say:'Jeder Finger hat eine Nummer. Der Daumen ist immer die 1, der kleine Finger die 5. Die rechte Hand ist rot, die linke Hand ist blau.'},
+  {k:'finger',say:'Zeig mir die Finger auf dem Bild!'},
+  {k:'say',say:'Leg deine Hände auf den Tisch. Wackle mit Finger 3. Und jetzt mit Finger 1. Und mit Finger 5!'}],
+  tipp:'Ein rotes Haargummi rechts und ein blaues links helfen sehr (so machen es die Klavierzwerge).'},
+ {id:'apfel',t:'Die Apfelhand',ic:'🍎',cards:[
+  {k:'say',say:'Nimm einen kleinen Apfel oder einen Ball in die Hand. Siehst du, wie rund deine Hand ist? Genau so rund soll sie auch auf dem Klavier sein.'},
+  {k:'say',p:1,say:'Leg jetzt die runde Hand auf die Tasten. Die Finger stehen wie kleine Beinchen. Spiel mit Finger 3 ein paar Töne, ganz locker.'},
+  {k:'say',say:'Setz dich gerade hin. Deine Arme sind ungefähr so hoch wie die Tasten. Super!'}],
+  tipp:'Haltung kann die App nicht sehen. Sitzhöhe: Unterarme etwa waagerecht zur Tastatur. Füße auf eine Kiste oder Fußbank, wenn sie nicht auf den Boden reichen.'}
+];
+const rain=()=>{for(let i=0;i<9;i++){const b=[1,3,6,8,10][rnd(0,4)];tone(72+12*rnd(0,1)+b,.15,.9,i*.18)}};
+const W2=[
+ {id:'regen',t:'Regentropfen',ic:'🌧️',cards:[
+  {k:'listen',say:'Hör mal, so klingen Regentropfen auf den schwarzen Tasten.',opts:[{l:'Regen',e:'🌧️',p:rain}]},
+  {k:'say',p:1,say:'Jetzt du am Klavier! Mach Regen mit Finger 3 der rechten Hand. Tipp ganz leise auf viele schwarze Tasten, oben rechts.'},
+  {k:'say',p:1,say:'Jetzt kommt ein Gewitter! Spiel mit Finger 3 der linken Hand tiefe schwarze Tasten. Und dann wird es wieder ganz leise.'}],
+  tipp:'Finger 3 steht rund wie ein Beinchen und hüpft von Taste zu Taste. Du kannst dazu ein paar tiefe weiße Töne als Donner spielen.'},
+ {id:'gloeckchen',t:'Das Glöckchen',ic:'🔔',cards:[
+  {k:'show',say:'Such das Zweierhäuschen in der Mitte vom Klavier. Finger 2 kommt auf die linke schwarze Taste, Finger 3 auf die rechte.',ms:[61,63]},
+  {k:'song',say:'Hör dir das Glöckchen an. Dann spielst du es nach.',notes:[[61,1,2,'r','Bim'],[63,1,3,'r','bam'],[61,1,2,'r','bim'],[63,1,3,'r','bam'],[61,1,2,'r','Glöck'],[61,1,2,'r','chen'],[63,2,3,'r','klingt']]},
+  {k:'say',p:1,say:'Spiel das Glöckchen jetzt in einem anderen Zweierhäuschen. Einmal ganz oben, einmal ganz unten.'}],
+  tipp:'Mitsingen hilft beim Rhythmus. "Klingt" ist doppelt so lang wie die anderen Töne.'},
+ {id:'treppe',t:'Die Treppe',ic:'🪜',cards:[
+  {k:'show',say:'Jetzt das Dreierhäuschen in der Mitte. Finger 2, 3 und 4 der rechten Hand kommen darauf.',ms:[66,68,70]},
+  {k:'song',say:'Hör zu, wie wir die Treppe rauf und wieder runter gehen.',notes:[[66,1,2,'r','Rauf'],[68,1,3,'r','die'],[70,1,4,'r','Trep'],[70,1,4,'r','pe,'],[70,1,4,'r','run'],[68,1,3,'r','ter'],[66,2,2,'r','geht’s']]},
+  {k:'say',p:1,say:'Spiel die Treppe jetzt laut wie ein Elefant. Und dann ganz leise wie eine Maus.'}],
+  tipp:'Achte darauf, dass die Hand rund bleibt und der Daumen locker daneben hängt.'},
+ {id:'baer',t:'Der müde Bär',ic:'🐻',cards:[
+  {k:'show',say:'Jetzt ist die linke Hand dran, die blaue. Such das Dreierhäuschen links von der Mitte. Finger 4, 3 und 2 kommen darauf.',ms:[54,56,58],h:'l'},
+  {k:'song',say:'Der Bär ist müde und geht schlafen. Hör zu!',notes:[[58,1,2,'l','Der'],[58,1,2,'l','Bär'],[56,1,3,'l','ist'],[56,1,3,'l','mü'],[54,2,4,'l','de,'],[58,1,2,'l','gu'],[56,1,3,'l','te'],[54,2,4,'l','Nacht']]},
+  {k:'say',p:1,say:'Spiel den müden Bären jetzt ganz tief unten auf dem Klavier. Brumm!'}],
+  tipp:'Bei der linken Hand ist Finger 2 rechts und Finger 4 links. Das ist am Anfang verwirrend, ruhig zeigen.'},
+ {id:'echo',t:'Das Echo',ic:'⛰️',cards:[
+  {k:'echo',say:'Das Tablet spielt dir etwas vor. Du spielst es am Klavier nach, wie ein Echo in den Bergen.',pool:[61,63,66,68,70]},
+  {k:'say',p:1,say:'Jetzt spielst du Papa etwas auf den schwarzen Tasten vor, und Papa macht das Echo!'}],
+  tipp:'Rollen tauschen macht viel Spaß. Drei Töne reichen völlig.'}
+];
+/* Lieder: [Ton, Schläge, Finger, Hand, Silbe, Begleitton] */
+const R=(m,d,f,ly,b)=>[m,d,f,'r',ly,b],Lh=(m,d,f,ly)=>[m,d,f,'l',ly];
+const F={60:1,62:2,64:3,65:4,67:5,69:5};
+const HZ=(m,d,ly,b)=>R(m,d,F[m],ly,b);
+const HK1=[HZ(67,1,'Häns',48),HZ(64,1,'chen'),HZ(64,2,'klein,'),HZ(65,1,'ging',55),HZ(62,1,'al'),HZ(62,2,'lein'),HZ(60,1,'in',48),HZ(62,1,'die'),HZ(64,1,'wei'),HZ(65,1,'te'),HZ(67,1,'Welt',48),HZ(67,1,'hin'),HZ(67,2,'ein.'),
+ HZ(67,1,'Stock',48),HZ(64,1,'und'),HZ(64,2,'Hut'),HZ(65,1,'steht',55),HZ(62,1,'ihm'),HZ(62,2,'gut,'),HZ(60,1,'ist',48),HZ(64,1,'gar'),HZ(67,1,'wohl'),HZ(67,1,'ge'),HZ(60,4,'mut.',48)];
+const HK2=[HZ(62,1,'A'),HZ(62,1,'ber'),HZ(62,1,'Ma'),HZ(62,1,'ma'),HZ(62,1,'wei'),HZ(64,1,'net'),HZ(65,2,'sehr,'),HZ(64,1,'hat'),HZ(64,1,'ja'),HZ(64,1,'nun'),HZ(64,1,'kein'),HZ(64,1,'Häns'),HZ(65,1,'chen'),HZ(67,2,'mehr.'),
+ HZ(67,1,'Da'),HZ(64,1,'be'),HZ(64,2,'sinnt'),HZ(65,1,'sich'),HZ(62,1,'das'),HZ(62,2,'Kind,'),HZ(60,1,'kehrt'),HZ(64,1,'nach'),HZ(67,1,'Haus'),HZ(67,1,'ge'),HZ(60,4,'schwind.')];
+const noBass=ns=>ns.map(n=>n.slice(0,5));
+const ENT=[HZ(60,1,'Al'),HZ(62,1,'le'),HZ(64,1,'mei'),HZ(65,1,'ne'),HZ(67,2,'Ent'),HZ(67,2,'chen'),
+ ...[1,2].flatMap(()=>[R(69,1,5,'schwim'),R(69,1,5,'men'),R(69,1,5,'auf'),R(69,1,5,'dem'),R(67,4,4,'See,')]),
+ HZ(65,1,'Köpf'),HZ(65,1,'chen'),HZ(65,1,'in'),HZ(65,1,'das'),HZ(64,2,'Was'),HZ(64,2,'ser,'),HZ(62,1,'Schwänz'),HZ(62,1,'chen'),HZ(62,1,'in'),HZ(62,1,'die'),HZ(60,4,'Höh.')];
+const LEITER=[HZ(60,1,'eins'),HZ(62,1,'zwei'),HZ(64,1,'drei'),HZ(65,1,'vier'),HZ(67,2,'fünf'),HZ(67,1,'fünf'),HZ(65,1,'vier'),HZ(64,1,'drei'),HZ(62,1,'zwei'),HZ(60,2,'eins')];
+const BLEITER=[Lh(48,1,5,'Der'),Lh(50,1,4,'Bär'),Lh(52,1,3,'klet'),Lh(53,1,2,'tert'),Lh(55,2,1,'hoch,'),Lh(55,1,1,'und'),Lh(53,1,2,'wie'),Lh(52,1,3,'der'),Lh(50,1,4,'run'),Lh(48,2,5,'ter.')];
+const FA=[R(60,1,1,'Wer'),R(64,1,3,'ist'),R(67,2,5,'da?'),Lh(55,1,1,'Ich'),Lh(52,1,3,'bin’s,'),Lh(48,2,5,'ja!'),R(67,1,5,'Wer'),R(64,1,3,'ist'),R(60,2,1,'da?'),Lh(48,1,5,'Ich'),Lh(52,1,3,'bin’s,'),Lh(55,2,1,'ja!')];
+const PP=[[60,1],[48,5],[62,2],[50,4],[64,3],[52,3],[65,4],[53,2],[67,5],[55,1]].map(([m,f],i)=>[m,i>7?2:1,f,m<60?'l':'r',m<60?'Pong':'Ping']);
+const W3=[
+ {id:'c',t:'Das C',ic:'🏠',cards:[
+  {k:'show',say:'Jetzt bekommen die weißen Tasten Namen. Das C wohnt immer direkt links neben dem Zweierhäuschen.',ms:[48,60],lab:1},
+  {k:'keys',say:'Tipp alle C auf dem Bildschirm an!',pcs:[0]},
+  {k:'say',p:1,say:'Such jetzt alle C auf deinem Klavier und spiel jedes einmal. Von ganz unten bis ganz oben.'}],
+  tipp:'Jetzt dürfen Buchstaben-Aufkleber auf die Tasten, aber nur auf die weißen Tasten rund um das Mittel-C (C D E F G). Deutsch beschriften, also H statt B.'},
+ {id:'cde',t:'C, D und E',ic:'🐶',cards:[
+  {k:'show',say:'Rund um das Zweierhäuschen wohnen drei weiße Tasten: C, D und E. Das D wohnt genau in der Mitte, wie ein Hund in seiner Hütte.',ms:[60,62,64],lab:1},
+  {k:'name',say:'Welche Taste leuchtet? Tipp den richtigen Buchstaben!',set:[60,62,64]},
+  {k:'say',p:1,say:'Spiel am Klavier alle D. Dann alle E. Sag laut den Namen dazu!'}],
+  tipp:'Merkhilfe: Das D ist der Hund in der Hundehütte zwischen den zwei schwarzen Tasten.'},
+ {id:'fgah',t:'F, G, A und H',ic:'🌳',cards:[
+  {k:'show',say:'Rund um das Dreierhäuschen wohnen vier weiße Tasten: F, G, A und H. Das F steht direkt links vom Dreierhäuschen.',ms:[65,67,69,71],lab:1},
+  {k:'name',say:'Welche Taste leuchtet?',set:[65,67,69,71]},
+  {k:'say',p:1,say:'Spiel am Klavier alle F und alle H. Sag den Namen dazu!'}],
+  tipp:'Bei uns heißt die Taste H, nicht B. In englischen Büchern und Apps steht dort B, das nicht verwechseln.'},
+ {id:'rhythmus',t:'Ta und Ta-a',ic:'👏',cards:[
+  {k:'rhythm',say:'Ein kurzer Ton heißt Ta. Ein langer Ton heißt Ta-a. Und ein ganz langer heißt Ta-a-a-a. Hör zu und klatsch mit!',pats:[[1,1,1,1],[1,1,2],[2,2],[2,1,1],[4],[1,1,1,1,2,2]]},
+  {k:'say',p:1,say:'Spiel jetzt den Rhythmus Ta, Ta, Ta-a auf dem C. Sprich laut mit!'}],
+  tipp:'Ta ist eine Viertelnote, Ta-a eine Halbe, Ta-a-a-a eine Ganze. Beim Klatschen mitsprechen, das bleibt hängen.'},
+ {id:'weissecho',t:'Weißes Echo',ic:'⛰️',cards:[
+  {k:'echo',say:'Jetzt ein Echo auf den weißen Tasten C, D und E. Hör zu und spiel nach!',pool:[60,62,64],lab:1},
+  {k:'say',p:1,say:'Spiel Papa ein Lied mit C, D und E vor. Du darfst es dir selbst ausdenken!'}],
+  tipp:'Erfundene Lieder sind wertvoll. Ruhig fragen, wie das Lied heißt.'}
+];
+const W4=[
+ {id:'mittelc',t:'Mein Platz am Mittel-C',ic:'🎯',cards:[
+  {k:'show',say:'Das Mittel-C ist das C in der Mitte vom Klavier. Da wohnt dein rechter Daumen.',ms:[60],lab:1},
+  {k:'show',say:'Leg die rechte Hand so hin: Daumen auf C, Finger 2 auf D, Finger 3 auf E, Finger 4 auf F, Finger 5 auf G. Das ist die C-Lage.',ms:[60,62,64,65,67],lab:1},
+  {k:'say',p:1,say:'Leg deine Hand in die C-Lage. Jeder Finger hat seine eigene Taste. Spiel jeden Finger einmal, ganz langsam.'}],
+  tipp:'Das Mittel-C liegt meist genau vor dem Markennamen des Klaviers. Ab jetzt reichen Aufkleber auf C bis G.'},
+ {id:'leiter',t:'Die Fingerleiter',ic:'🖐️',cards:[
+  {k:'song',lab:1,say:'Wir zählen mit den Fingern hoch und wieder runter.',notes:LEITER},
+  {k:'say',p:1,say:'Spiel die Fingerleiter noch zweimal. Einmal laut, einmal leise.'}],
+  tipp:'Jeder Finger bleibt auf seiner Taste liegen, die Hand wandert nicht.'},
+ {id:'haenschen1',t:'Hänschen klein, Teil 1',ic:'🎒',cards:[
+  {k:'song',lab:1,say:'Jetzt kommt dein erstes richtiges Lied: Hänschen klein. Erst zuhören und mitsingen!',notes:noBass(HK1)},
+  {k:'say',p:1,say:'Spiel Teil 1 jetzt zweimal hintereinander. Wenn du magst, sing dazu.'}],
+  tipp:'Erst nur die erste Zeile üben, dann die zweite. Ruhig über mehrere Tage verteilen.'},
+ {id:'haenschen2',t:'Hänschen klein, Teil 2',ic:'🏡',cards:[
+  {k:'song',lab:1,say:'Hier kommt der zweite Teil von Hänschen klein.',notes:HK2},
+  {k:'say',p:1,say:'Jetzt das ganze Lied, Teil 1 und Teil 2! Papa singt mit.'}],
+  tipp:'Wenn das ganze Lied klappt: Papa einmal vorspielen lassen, ruhig mit Applaus.'},
+ {id:'linkslage',t:'Die linke C-Lage',ic:'🐻',cards:[
+  {k:'show',say:'Jetzt die linke Hand. Sie wohnt ein C weiter unten. Finger 5 auf C, Finger 4 auf D, 3 auf E, 2 auf F und der Daumen auf G.',ms:[48,50,52,53,55],h:'l',lab:1},
+  {k:'song',lab:1,say:'Der Bär klettert die Leiter hoch und wieder runter.',notes:BLEITER},
+  {k:'say',p:1,say:'Spiel die Bärenleiter mit der linken Hand. Und danach die Fingerleiter mit der rechten Hand.'}],
+  tipp:'Links ist der kleine Finger auf dem C, rechts der Daumen. Das ist am Anfang ein Knoten im Kopf, ganz normal.'}
+];
+const W5=[
+ {id:'notenhaus',t:'Das Notenhaus',ic:'🎼',cards:[
+  {k:'staffshow',say:'Noten wohnen in einem Haus mit fünf Linien. Je höher die Note im Haus steht, desto höher klingt sie.',notes:[[60,1],[62,1],[64,1],[65,1],[67,1]],let:1},
+  {k:'staffshow',say:'Das Mittel-C wohnt unter dem Haus. Es hat einen eigenen kleinen Strich, die Hilfslinie.',notes:[[60,4]],let:1},
+  {k:'name',staff:1,say:'Welche Note ist das? Schau, wie hoch sie im Haus wohnt.',set:[60,62,64]}],
+  tipp:'Notenköpfe wechseln sich ab: auf der Linie, im Zwischenraum, auf der Linie. Wie eine Treppe.'},
+ {id:'hknoten',t:'Hänschen in Noten',ic:'📖',cards:[
+  {k:'song',staff:1,let:1,lab:1,say:'Hier steht Hänschen klein in Noten. Die Buchstaben stehen noch in den Notenköpfen. Zeig beim Zuhören mit dem Finger mit!',notes:noBass(HK1)},
+  {k:'say',p:1,say:'Spiel Hänschen klein jetzt und schau dabei auf die Noten, nicht auf die Tasten.'}],
+  tipp:'Beim Zuhören im Rhythmus auf die Noten zeigen trainiert das Lesen.'},
+ {id:'werbinich',t:'Wer bin ich?',ic:'🔍',cards:[
+  {k:'name',staff:1,say:'Jetzt ohne Buchstaben! Welche Note ist das?',set:[60,62,64,65,67]}],
+  tipp:'Wenn es noch schwer ist: vom C aus hochzählen. Hilfslinie, Zwischenraum, Linie, Zwischenraum, Linie.'},
+ {id:'entchen',t:'Alle meine Entchen',ic:'🦆',cards:[
+  {k:'song',staff:1,let:1,say:'Alle meine Entchen. Achtung, hier kommt ein neuer Ton: das A, eine Taste über dem G.',notes:ENT},
+  {k:'say',p:1,say:'Spiel Alle meine Entchen. Beim A rutscht deine Hand eine Taste nach rechts und danach wieder zurück.'}],
+  tipp:'Das A liegt außerhalb der C-Lage. Bei "schwimmen auf dem See" rutscht die Hand kurz eine Taste nach oben.'},
+ {id:'ohnebuchstaben',t:'Ganz ohne Buchstaben',ic:'🌟',cards:[
+  {k:'song',staff:1,say:'Jetzt verschwinden die Buchstaben. Kannst du Hänschen klein trotzdem lesen?',notes:noBass(HK1)},
+  {k:'say',p:1,say:'Spiel Hänschen klein nur nach den Noten. Du schaffst das!'}],
+  tipp:'Jetzt die Aufkleber nach und nach abziehen: zuerst D, E und F, zuletzt das C.'}
+];
+const W6=[
+ {id:'frage',t:'Frage und Antwort',ic:'💬',cards:[
+  {k:'song',lab:1,say:'Die rechte Hand fragt, die linke Hand antwortet.',notes:FA},
+  {k:'say',p:1,say:'Leg beide Hände in die C-Lage. Rechts fragt, links antwortet. Spiel es dreimal.'}],
+  tipp:'Beide Hände bleiben auf den Tasten liegen, auch die Hand, die gerade Pause hat.'},
+ {id:'pingpong',t:'Ping Pong',ic:'🏓',cards:[
+  {k:'song',lab:1,say:'Jetzt spielen die Hände Ping Pong. Immer abwechselnd, rechts und links!',notes:PP},
+  {k:'say',p:1,say:'Spiel Ping Pong am Klavier. Erst langsam, dann schneller.'}],
+  tipp:'Die Hände spielen hier gespiegelt: rechts Daumen zuerst, links der kleine Finger zuerst.'},
+ {id:'begleitung',t:'Hänschen mit Begleitung',ic:'🎶',cards:[
+  {k:'show',say:'Die linke Hand spielt jetzt die Begleitung. Finger 5 auf dem tiefen C, der Daumen auf dem G.',ms:[48,55],h:'l',lab:1},
+  {k:'song',lab:1,say:'Hör zu: Rechts singt die Melodie, links brummt die Begleitung.',notes:HK1},
+  {k:'say',p:1,say:'Erst spielt Papa die Begleitung und du die Melodie. Dann probierst du beides zusammen, ganz langsam.'}],
+  tipp:'Die linke Hand spielt nur am Anfang jedes Taktes einen Ton und hält ihn. Erst ein Takt, dann zwei. Rollen teilen ist völlig in Ordnung.'},
+ {id:'konzert',t:'Mein Konzert',ic:'🏆',cards:[
+  {k:'say',p:1,say:'Du kannst jetzt richtig Klavier spielen! Such dir drei Lieder aus und spiel ein Konzert für deine Familie.'},
+  {k:'say',say:'Verbeuge dich am Ende. Das gehört zu jedem Konzert dazu! Du bist eine echte Pianistin.'}],
+  tipp:'Ab hier lohnt sich eine Klavierlehrkraft, mindestens für eine Probestunde. Sie sieht Haltung und Anschlag, das kann keine App.'}
+];
+const WORLDS=[
+ {n:'Welt 1: Klavierland entdecken',d:'Töne, Tasten und Finger',st:W1},
+ {n:'Welt 2: Schwarze Tasten',d:'Erste Lieder auf den Häuschen',st:W2},
+ {n:'Welt 3: Weiße Tasten',d:'C D E F G A H und Rhythmus',st:W3},
+ {n:'Welt 4: Das Mittel-C',d:'Hänschen klein und mehr',st:W4},
+ {n:'Welt 5: Echte Noten',d:'Buchstaben verschwinden langsam',st:W5},
+ {n:'Welt 6: Zwei Hände',d:'Rechts und links zusammen',st:W6}];
+const ALL=WORLDS.flatMap(w=>w.st);
+const NM=['C','','D','','E','F','','G','','A','','H'],LAB=m=>NM[m%12];
+let timers=[];const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+const isB=m=>[1,3,6,8,10].includes(m%12);
+const KLAV=`<div class="klav"><svg width="70" height="44" viewBox="0 0 70 44"><rect x="1" y="1" width="68" height="42" rx="5" fill="#fff" stroke="#1d2350" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<line x1="${11+i*10}" y1="1" x2="${11+i*10}" y2="43" stroke="#1d2350" stroke-width="1.5"/>`).join('')}${[8,18,38,48,58].map(x=>`<rect x="${x}" y="1" width="6" height="24" fill="#1d2350"/>`).join('')}</svg><span>Jetzt du am Klavier!</span></div>`;
+const STICK=['🦋','🐞','🌈','⭐','🐢','🦊','🍓','🎈','🐬','🦄','🌻','🐝','🚀','🐧','🍦','🐙','🦒','🍉','🐳','🌙','🐼','🍒','🦔','🎠','🐸','🍭','🦉','🌷','🐠','🎁','🐨','🧁'];
+const KEY='klavierland-v1';
+const AV=['🦊','🐻','🐱','🐶','🦄','🐸','🐼','🐯','🐰','🦁','🐨','🐧'];
+const newP=n=>({id:'p'+Date.now()+n,name:'Kind '+(n+1),av:AV[n%AV.length],done:{},stickers:[],all:false});
+let DB={profiles:[],cur:null};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.profiles)DB=o;else if(o)DB={profiles:[{...newP(0),done:o.done||{},stickers:o.stickers||[],all:!!o.all}],cur:null}}catch(e){}
+if(!DB.profiles.length)DB.profiles=[newP(0)];
+let S=DB.profiles.find(p=>p.id===DB.cur)||DB.profiles[0];DB.cur=S.id;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* Klang */
+let ac;
+function tone(m,v=.6,dur=1.6,t0=0){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const t=ac.currentTime+t0,f=440*2**((m-69)/12),g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();
+ o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.25;
+ const pk=.05+.45*v;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.008);g.gain.exponentialRampToValueAtTime(pk*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+dur);o2.stop(t+dur)}catch(e){}
+}
+const melody=(ms,v)=>ms.forEach((m,i)=>tone(m,v,1.4,i*.38));
+
+/* Sprache */
+let voice;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==='de-DE'&&/Anna|Petra|female|Google/i.test(v.name))||vs.find(v=>v.lang.startsWith('de'))}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function speak(t,end){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.92;u.pitch=1.1;if(voice)u.voice=voice;if(end)u.onend=end;speechSynthesis.speak(u)}catch(e){end&&setTimeout(end,600)}}
+
+/* Bildschirm wach halten */
+let lock;async function wake(){try{if(!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');lock&&lock.addEventListener('release',()=>lock=null)}catch(e){}}
+document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&lock===null&&wake());
+
+/* Tastatur */
+const WP=[0,2,4,5,7,9,11],BP={1:0,3:1,6:3,8:4,10:5};
+function kb(start,octs,mark,lab){
+ const n=octs*7,W=60,H=230,bw=36,bh=140;let w='',b='';
+ for(let i=0;i<n;i++){const m=start+12*Math.floor(i/7)+WP[i%7];w+=`<rect data-m="${m}" x="${i*W}" y="0" width="${W}" height="${H}" rx="8" fill="${mark(m)||'#fff'}"/>`+(lab?`<text class="kl" x="${i*W+W/2}" y="${H-18}" text-anchor="middle">${lab(m)}</text>`:'')}
+ for(let o=0;o<octs;o++)for(const pc in BP){const m=start+12*o+ +pc,x=(o*7+BP[pc]+1)*W-bw/2;b+=`<rect data-m="${m}" x="${x}" y="0" width="${bw}" height="${bh}" rx="6" fill="${mark(m)||'#1d2350'}"/>`}
+ return `<svg class="kb" viewBox="-2 -2 ${n*W+4} ${H+4}">${w}${b}</svg>`;
+}
+
+/* Notenzeile */
+const ST={0:0,2:1,4:2,5:3,7:4,9:5,11:6};
+function staff(ns,cur,lt){
+ const step=m=>ST[m%12]+7*(Math.floor(m/12)-5),Y=s=>150-(s-2)*10,X0=90,dx=58,W=X0+ns.length*dx+10;
+ let s=`<svg class="staff" width="${W}" height="200" viewBox="0 0 ${W} 200">`;
+ for(let l=0;l<5;l++)s+=`<line x1="0" x2="${W}" y1="${70+l*20}" y2="${70+l*20}" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="4" y="168" font-size="112" fill="var(--ink)">𝄞</text>`;
+ let beat=0;
+ ns.forEach((n,i)=>{const x=X0+i*dx+20,st=step(n[0]),y=Y(st),c=i===cur?'var(--acc)':'var(--ink)',hol=n[1]>=2;
+  if(st<=0)s+=`<line x1="${x-20}" x2="${x+20}" y1="170" y2="170" stroke="var(--ink)" stroke-width="2"/>`;
+  if(n[1]<4)s+=st>=6?`<line x1="${x-13}" x2="${x-13}" y1="${y}" y2="${y+58}" stroke="${c}" stroke-width="3"/>`:`<line x1="${x+13}" x2="${x+13}" y1="${y}" y2="${y-58}" stroke="${c}" stroke-width="3"/>`;
+  s+=`<ellipse data-m="${n[0]}" cx="${x}" cy="${y}" rx="14" ry="10.5" transform="rotate(-18 ${x} ${y})" fill="${hol?'var(--card)':c}" stroke="${c}" stroke-width="3.5"/>`;
+  if(lt)s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${hol?c:'#fff'}" pointer-events="none">${LAB(n[0])}</text>`;
+  beat+=n[1];if(beat%4===0&&i<ns.length-1)s+=`<line x1="${x+dx/2+4}" x2="${x+dx/2+4}" y1="70" y2="150" stroke="var(--ink)" stroke-width="2"/>`});
+ return s+'</svg>';
+}
+function staffTo(a,ns,i,lt){const w=a.querySelector('.staffw');if(!w)return;w.innerHTML=staff(ns,i,lt);if(i>=0)w.scrollLeft=Math.max(0,90+i*58-w.clientWidth/2)}
+
+/* Hände */
+const FR=[[8,112,34,74,-35],[52,30,32,96,-6],[88,14,32,110,0],[124,26,32,98,6],[158,58,30,74,14]];
+function hand(side,hl){
+ const c=side==='r'?'var(--r)':'var(--l)';let s=`<svg viewBox="0 0 200 250" data-h="${side}"><g ${side==='l'?'transform="translate(200 0) scale(-1 1)"':''}><rect x="44" y="112" width="140" height="110" rx="40" fill="${c}" opacity=".85"/>`;
+ FR.forEach(([x,y,w,h,r],i)=>{s+=`<rect data-f="${i+1}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${hl===i+1?'var(--ok)':c}" transform="rotate(${r} ${x+w/2} ${y+h})"/>`});
+ s+='</g>';
+ FR.forEach(([x,y,w,h,r],i)=>{let cx=x+w/2+(r<-20?-14:0),cy=y+24;if(side==='l')cx=200-cx;s+=`<text x="${cx}" y="${cy}" text-anchor="middle">${i+1}</text>`});
+ return s+`<text class="lab" x="114" y="246" text-anchor="middle">${side==='r'?'rechts':'links'}</text></svg>`;
+}
+
+/* Ansichten */
+let cur=null;
+const open=i=>S.all||i===0||S.done[ALL[i-1].id];
+function home(){
+ cur=null;clear();$('play').style.display='none';$('home').style.display='block';
+ const next=ALL.findIndex(s=>!S.done[s.id]);
+ $('home').innerHTML=`<main><div class="hello">${next<0?'Du hast alle Stationen geschafft! <b>Bald</b> kommt die nächste Welt.':`Hallo! Heute geht es weiter mit: <b>${ALL[next].t}</b>`}</div><div class="map">`+
+  WORLDS.map(w=>{if(!w.st)return `<div class="world locked"><h2>${w.n}</h2><p>${w.d}</p><span class="soon">kommt bald</span></div>`;
+   const f=ALL.indexOf(w.st[0]),n=w.st.filter(s=>S.done[s.id]).length;
+   const st=w.st.map(s=>{const i=ALL.indexOf(s);return `<button class="st ${S.done[s.id]?'done':''} ${i===next?'next':''}" data-s="${i}" ${open(i)?'':'disabled'}><span class="dot">${S.done[s.id]?'✓':s.ic}</span>${s.t}</button>`}).join('');
+   return `<div class="world ${open(f)?'':'locked'}"><h2>${w.n}</h2><p>${w.d} · ${n} von ${w.st.length}</p><div class="stations">${st}</div></div>`}).join('')+'</div></main>';
+ $('stickCount').textContent=S.stickers.length;
+ $('whoBtn').innerHTML=`<span style="font-size:30px;line-height:1">${S.av}</span>${esc(S.name)}`;
+}
+function who(){cur=null;clear();$('play').style.display='none';$('home').style.display='block';
+ $('home').innerHTML=`<main><div class="hello">Wer spielt heute?</div><div class="kids">${DB.profiles.map(p=>`<button class="kid" data-p="${p.id}"><span>${p.av}</span>${esc(p.name)}<small>${Object.keys(p.done).length} von ${ALL.length} Stationen</small></button>`).join('')}</div></main>`;
+ $('whoBtn').innerHTML='Wer spielt?';
+}
+function start(i){cur={s:i,c:0};$('home').style.display='none';$('play').style.display='block';wake();show()}
+function show(){
+ clear();const s=ALL[cur.s],c=s.cards[cur.c];
+ $('stTitle').textContent=s.t;
+ $('dots').innerHTML=s.cards.map((_,i)=>`<i class="${i<=cur.c?'on':''}"></i>`).join('');
+ $('sayTxt').textContent=c.say;
+ const tp=$('tipp');tp.hidden=cur.c!==0||!s.tipp;tp.innerHTML=`<b>Tipp für Papa:</b> ${s.tipp||''}`;
+ const go=$('go');go.textContent=cur.c===s.cards.length-1?'Geschafft ✓':'Weiter →';
+ go.hidden=['quiz','keys','finger','echo','name','rhythm'].includes(c.k);
+ const a=$('act');a.innerHTML='';a._after=null;
+ if(c.p){a.innerHTML=KLAV;a.onclick=null}
+ else if(c.ms){const lo=Math.min(...c.ms);a.innerHTML=kb(12*Math.floor(lo/12),2,m=>c.ms.includes(m)?(c.h==='l'?'var(--l)':'var(--r)'):0,c.lab?LAB:null);a.onclick=e=>{const m=e.target.dataset.m;m&&tone(+m)}}
+ else if(c.k==='song')song(c,a);
+ else if(c.k==='echo')echo(c,a);
+ else if(c.k==='staffshow')staffshow(c,a);
+ else if(c.k==='name')nameq(c,a);
+ else if(c.k==='rhythm')rhythm(c,a);
+ else
+ if(c.k==='listen'){a.innerHTML=`<div class="btns">${c.opts.map((o,i)=>`<button class="big" data-o="${i}"><span class="e">${o.e}</span>${o.l}</button>`).join('')}</div>`;
+  a.onclick=e=>{const b=e.target.closest('[data-o]');b&&c.opts[b.dataset.o].p()}}
+ else if(c.k==='show'){a.innerHTML=kb(48,2,m=>c.pcs.includes(m%12)?'var(--acc)':0);a.onclick=e=>{const m=e.target.dataset.m;m&&tone(+m)}}
+ else if(c.k==='hands'){a.innerHTML=`<div class="hands">${hand('l')}${hand('r')}</div>`;a.onclick=null}
+ else if(c.k==='quiz')quiz(c,a);
+ else if(c.k==='keys')keys(c,a);
+ else if(c.k==='finger')finger(c,a);
+ else a.onclick=null;
+ speak(c.say,()=>a._after&&a._after());
+}
+function player(a,start,ns,onEnd,o={}){
+ const kbw=a.querySelector('.kbw'),used=new Set(ns.flatMap(n=>n[5]?[n[0],n[5]]:[n[0]]));
+ const draw=cur=>{if(kbw)kbw.innerHTML=kb(start,2,x=>cur.includes(x)?'var(--acc)':used.has(x)?(isB(x)?'#7d84c9':'#ffe9a8'):0,o.lab?LAB:null)};
+ const hl=i=>{a.querySelectorAll('.lyr span').forEach((s,j)=>s.classList.toggle('on',j===i));o.step&&o.step(i)};
+ draw([]);
+ return slow=>{clear();const beat=slow?950:620;let t=300;
+  ns.forEach((n,i)=>{timers.push(setTimeout(()=>{const d=n[1]*beat/1000+.4;tone(n[0],.6,d);if(n[5])tone(n[5],.35,d);draw(n[5]?[n[0],n[5]]:[n[0]]);hl(i)},t));t+=n[1]*beat});
+  timers.push(setTimeout(()=>{draw([]);hl(-1);onEnd()},t+300))};
+}
+const startOf=ns=>{const lo=Math.min(...ns.map(n=>n[5]||n[0]),...ns.map(n=>n[0]));return 12*Math.floor(lo/12)};
+function song(c,a){
+ a.innerHTML=`${c.staff?'<div class="staffw"></div>':''}<div class="kbw"></div><div class="lyr">${c.notes.map(n=>`<span><b class="${n[3]}">${n[2]}</b>${n[4]}</span>`).join('')}</div><div class="btns"><button class="hear" id="pl">▶ Vorspielen</button><button class="hear slow" id="sl">🐢 Langsam</button></div><div id="ban"></div>`;
+ if(c.staff)staffTo(a,c.notes,-1,c.let);
+ const run=player(a,startOf(c.notes),c.notes,()=>{$('ban').innerHTML=KLAV;speak('Jetzt du am Klavier!')},{lab:c.lab,step:c.staff?i=>staffTo(a,c.notes,i,c.let):null});
+ $('pl').onclick=()=>{$('ban').innerHTML='';run(false)};$('sl').onclick=()=>{$('ban').innerHTML='';run(true)};
+ a.onclick=null;a._after=()=>run(false);
+}
+function staffshow(c,a){
+ a.innerHTML='<div class="staffw"></div><button class="hear" id="pl">▶ Anhören</button>';staffTo(a,c.notes,-1,c.let);
+ const run=player(a,60,c.notes,()=>{},{step:i=>staffTo(a,c.notes,i,c.let)});
+ $('pl').onclick=()=>run(false);
+ a.onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;m&&tone(+m)};a._after=()=>run(false);
+}
+function echo(c,a){
+ let r=0;const R=4;
+ const round=()=>{const ns=[0,1,2].map(()=>[c.pool[rnd(0,c.pool.length-1)],1,'','r','']);
+  a.innerHTML=`<div class="kbw"></div><div class="fb" style="color:var(--ink)">Echo ${r+1} von ${R}</div><div class="btns"><button class="hear" id="pl">▶ Nochmal hören</button><button class="hear done2" id="ok">✓ Hab ich nachgespielt</button></div><div id="ban"></div>`;
+  const run=player(a,48,ns,()=>{$('ban').innerHTML=KLAV},{lab:c.lab});
+  $('pl').onclick=()=>{$('ban').innerHTML='';run(false)};
+  $('ok').onclick=()=>{r++;if(r<R){speak('Super! Hör gut zu.');const nx=round();timers.push(setTimeout(()=>nx(false),1500))}else{clear();a.innerHTML='<div class="fb">Toll, du bist ein echtes Echo!</div>';speak('Toll, du bist ein echtes Echo!');$('go').hidden=false}};
+  return run};
+ const first=round();a.onclick=null;a._after=()=>first(false);
+}
+function nameq(c,a){
+ let r=0,t=-1;const R=6,ls=[...new Set(c.set.map(LAB))],st=12*Math.floor(Math.min(...c.set)/12);
+ a.innerHTML=`<div id="nq"></div><div class="btns">${ls.map(l=>`<button class="big let" data-l="${l}">${l}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="dots" id="qd" style="justify-content:center">${'<i></i>'.repeat(R)}</div>`;
+ const ask=()=>{let n;do{n=c.set[rnd(0,c.set.length-1)]}while(n===t&&c.set.length>1);t=n;
+  $('nq').innerHTML=c.staff?`<div class="staffw one">${staff([[t,4]],-1,0)}</div>`:kb(st,2,m=>m===t?'var(--acc)':0);tone(t,.5)};
+ ask();
+ a.onclick=e=>{const b=e.target.closest('[data-l]');if(!b){const m=e.target.dataset&&e.target.dataset.m;m&&tone(+m);return}if(r>=R)return;
+  if(b.dataset.l===LAB(t)){b.classList.add('right');speak(`Richtig, das ist ein ${b.dataset.l}!`);$('qd').children[r].className='on';r++;
+   timers.push(setTimeout(()=>{b.classList.remove('right');if(r<R)ask();else{$('fb').textContent='Du kennst die Namen!';speak('Super, du kennst die Namen!');$('go').hidden=false}},1300))}
+  else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');speak('Schau nochmal genau.')}};
+}
+function rhythm(c,a){
+ let r=0;const R=c.pats.length;
+ const round=()=>{const p=c.pats[r];
+  a.innerHTML=`<div class="rh">${p.map(v=>`<div style="flex:${v}">${'Ta'+'-a'.repeat(v-1)}</div>`).join('')}</div><div class="fb" style="color:var(--ink)">Rhythmus ${r+1} von ${R}</div><div class="btns"><button class="hear" id="pl">▶ Nochmal hören</button><button class="hear done2" id="ok">✓ Hab ich geklatscht</button></div><div id="ban"></div>`;
+  const run=()=>{clear();let t=300;const els=a.querySelectorAll('.rh div');
+   p.forEach((v,i)=>{timers.push(setTimeout(()=>{els.forEach((e,j)=>e.classList.toggle('on',j===i));tone(72,.7,v*.62)},t));t+=v*620});
+   timers.push(setTimeout(()=>{els.forEach(e=>e.classList.remove('on'));$('ban').innerHTML=KLAV.replace('Jetzt du am Klavier!','Jetzt klatschst du!')},t+200))};
+  $('pl').onclick=()=>{$('ban').innerHTML='';run()};
+  $('ok').onclick=()=>{r++;if(r<R){round();timers.push(setTimeout(run,800))}else{clear();a.innerHTML='<div class="fb">Klasse Rhythmus!</div>';speak('Klasse Rhythmus!');$('go').hidden=false}};
+  return run};
+ const first=round();a.onclick=null;a._after=first;
+}
+function quiz(c,a){
+ let r=0,t;const R=5;
+ a.innerHTML=`<button class="hear" id="hear">▶ Nochmal hören</button><div class="btns">${c.opts.map((o,i)=>`<button class="big" data-o="${i}"><span class="e">${o.e}</span>${o.l}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="dots" id="qd" style="justify-content:center">${'<i></i>'.repeat(R)}</div>`;
+ const round=()=>{t=rnd(0,c.opts.length-1);timers.push(setTimeout(()=>c.opts[t].p(),500))};
+ $('hear').onclick=()=>c.opts[t].p();
+ a.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||r>=R)return;const i=+b.dataset.o;
+  if(i===t){b.classList.add('right');speak(c.opts[i].ok);$('fb').textContent=c.opts[i].ok;$('qd').children[r].className='on';r++;
+   setTimeout(()=>{b.classList.remove('right');if(r<R){$('fb').textContent='';round()}else{$('fb').textContent='Alle richtig gehört!';$('go').hidden=false}},1800)}
+  else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('fb').textContent='';speak('Hör nochmal genau hin.',()=>c.opts[t].p())}};
+ timers.push(setTimeout(round,2600));
+}
+function keys(c,a){
+ const target=[];for(let m=48;m<72;m++)if(c.pcs.includes(m%12))target.push(m);const got=new Set();
+ const draw=()=>{a.innerHTML=kb(48,2,m=>got.has(m)?'var(--ok)':0)+`<div class="fb">${got.size} von ${target.length} gefunden</div>`};draw();
+ a.onclick=e=>{const m=+e.target.dataset.m;if(!m)return;tone(m);
+  if(target.includes(m)&&!got.has(m)){got.add(m);
+   if(c.pcs.every(p=>[...got].filter(x=>x%12===p).length===2)){}
+   draw();if(got.size===target.length){speak('Super, du hast alle gefunden!');$('go').hidden=false}}};
+}
+function finger(c,a){
+ let r=0,t;const R=8,fb=()=>$('fb');
+ const ask=()=>{t={h:Math.random()<.5?'r':'l',f:rnd(1,5)};const txt=`Finger ${t.f}, ${t.h==='r'?'rechte':'linke'} Hand`;a.innerHTML=`<div class="hands">${hand('l')}${hand('r')}</div><div class="fb" style="color:var(--ink)">${txt}</div>`;speak(`Wo ist Finger ${t.f} der ${t.h==='r'?'rechten':'linken'} Hand?`)};
+ a.onclick=e=>{const f=e.target.closest('[data-f]');if(!f||r>=R)return;const h=f.closest('svg').dataset.h;
+  if(h===t.h&&+f.dataset.f===t.f){r++;a.querySelector(`svg[data-h="${h}"]`).outerHTML=hand(h,t.f);speak(t.f===1?'Richtig, der Daumen!':t.f===5?'Richtig, der kleine Finger!':'Richtig!');
+   setTimeout(()=>{if(r<R)ask();else{a.innerHTML=`<div class="hands">${hand('l')}${hand('r')}</div><div class="fb">Du kennst alle deine Finger!</div>`;speak('Du kennst alle deine Finger!');$('go').hidden=false}},1300)}
+  else speak(h!==t.h?`Das ist die ${h==='r'?'rechte':'linke'} Hand. Rot ist rechts, blau ist links.`:'Fast! Zähl vom Daumen aus.')};
+ ask();
+}
+function next(){
+ const s=ALL[cur.s];
+ if(cur.c<s.cards.length-1){cur.c++;show();return}
+ const first=!S.done[s.id];S.done[s.id]=true;let stk='';
+ if(first){const left=STICK.filter(x=>!S.stickers.includes(x));stk=(left.length?left:STICK)[rnd(0,(left.length||STICK.length)-1)];S.stickers.push(stk)}
+ save();
+ dlg(`${stk?`<div class="sticker">${stk}</div><h2>Ein neuer Sticker für dein Heft!</h2>`:'<div class="sticker">🎵</div>'}<p class="say" style="margin-top:12px">Du hast „${s.t}“ geschafft.</p><div class="row"><button class="go" data-close style="align-self:center">Zur Karte</button></div>`,home);
+ speak(`Toll gemacht! Du hast ${s.t} geschafft.`);
+}
+
+/* Dialoge */
+let onClose=null;
+function dlg(html,cb){const d=$('dlg');d.innerHTML=html;onClose=cb||null;try{d.showModal()}catch(e){d.setAttribute('open','')}}
+$('dlg').addEventListener('click',e=>{if(e.target.closest('[data-close]')){$('dlg').close();}});
+$('dlg').addEventListener('close',()=>{const f=onClose;onClose=null;f&&f()});
+$('stickBtn').onclick=()=>dlg(`<h2>Mein Stickerheft</h2><p>Für jede geschaffte Station gibt es eine Überraschung.</p><div class="grid">${S.stickers.join('')||'<span style="font-size:20px">Noch leer. Los geht’s!</span>'}</div><div class="row"><button class="sm" data-close>Schließen</button></div>`);
+$('gear').onclick=()=>{const a=rnd(6,9),b=rnd(5,9);
+ dlg(`<h2>Elternbereich</h2><p>Was ist ${a} × ${b}?</p><input id="pin" inputmode="numeric" autocomplete="off"><div class="row"><button class="sm" id="pinOk">OK</button><button class="sm" data-close>Abbrechen</button></div>`);
+ $('pinOk').onclick=()=>{if(+$('pin').value===a*b){onClose=()=>cur?null:home();parents()}else $('pin').value=''}};
+function parents(){
+ $('dlg').innerHTML=`<h2>Elternbereich</h2><h3 style="margin-top:12px">Kinder</h3><div class="profs">${DB.profiles.map(p=>`<div class="prof"><button class="sm av" data-av="${p.id}">${p.av}</button><input data-nm="${p.id}" value="${esc(p.name)}" maxlength="20" aria-label="Name"><button class="sm" data-del="${p.id}" ${DB.profiles.length<2?'disabled':''}>Löschen</button></div>`).join('')}</div><div class="row"><button class="sm" id="pAdd">+ Kind hinzufügen</button></div><h3 style="margin-top:18px">Fortschritt von ${S.av} ${esc(S.name)}</h3><div class="plist">${WORLDS.filter(w=>w.st).map(w=>`<b>${w.n}</b><br>`+w.st.map(s=>`${S.done[s.id]?'✅':'⬜️'} ${s.t}`).join('<br>')).join('<br><br>')}</div>
+ <p style="font-size:16px;color:var(--soft)">Empfehlung: täglich 10 bis 15 Minuten, feste Zeit, Papa sitzt anfangs daneben. Fortschritt wird nur auf diesem Tablet gespeichert.</p>
+ <div class="row"><button class="sm" id="pAll">${S.all?'Reihenfolge wieder an':'Alle Stationen freischalten'}</button><button class="sm" id="pReset">Fortschritt zurücksetzen</button><button class="sm" data-close>Fertig</button></div>`;
+ $('pAll').onclick=()=>{S.all=!S.all;save();parents();home()};
+ $('pReset').onclick=e=>{if(e.target.dataset.sure){S.done={};S.stickers=[];S.all=false;save();$('dlg').close()}else{e.target.dataset.sure=1;e.target.textContent='Wirklich? Nochmal tippen'}};
+}
+
+$('home').addEventListener('click',e=>{const k=e.target.closest('[data-p]');if(k){S=DB.profiles.find(p=>p.id===k.dataset.p);DB.cur=S.id;save();home();speak(`Hallo ${S.name}!`);return}const b=e.target.closest('[data-s]');b&&!b.disabled&&start(+b.dataset.s)});
+$('whoBtn').onclick=who;
+$('dlg').addEventListener('click',e=>{const t=e.target,P=id=>DB.profiles.find(p=>p.id===id);
+ if(t.dataset.av){const p=P(t.dataset.av);p.av=AV[(AV.indexOf(p.av)+1)%AV.length];save();parents()}
+ else if(t.id==='pAdd'){DB.profiles.push(newP(DB.profiles.length));save();parents()}
+ else if(t.dataset.del){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Sicher?';return}DB.profiles=DB.profiles.filter(p=>p.id!==t.dataset.del);if(!P(DB.cur)){S=DB.profiles[0];DB.cur=S.id}save();parents()}});
+$('dlg').addEventListener('change',e=>{const id=e.target.dataset.nm;if(id){DB.profiles.find(p=>p.id===id).name=e.target.value.trim()||'Kind';save()}});
+$('back').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+$('again').onclick=()=>cur&&speak(ALL[cur.s].cards[cur.c].say);
+$('go').onclick=next;
+DB.profiles.length>1?who():home();
+}
+</script>
+</body>
+</html>
