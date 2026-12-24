@@ -327,6 +327,10 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
 /* Klang */
 let ac;
+/* Ton freischalten: Android startet Audio erst nach einem Fingertipp, und nach dem Wechsel in eine andere App wird es pausiert */
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+['pointerdown','touchstart','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}}else{try{speechSynthesis.cancel()}catch(e){}}});
 function tone(m,v=.6,dur=1.6,t0=0){
  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  const t=ac.currentTime+t0,f=440*2**((m-69)/12),g=ac.createGain(),o=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();
